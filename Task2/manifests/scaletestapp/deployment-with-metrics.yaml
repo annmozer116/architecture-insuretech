@@ -1,0 +1,52 @@
+# deployment-metrics.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scaletestapp
+  namespace: scaletest
+  labels:
+    app: scaletestapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scaletestapp
+  template:
+    metadata:
+      labels:
+        app: scaletestapp
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: scaletestapp
+          image: scaletestapp:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            limits:
+              memory: "30Mi"
+              cpu: "200m"
+            requests:
+              memory: "20Mi"
+              cpu: "100m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scaletest-svc
+  namespace: scaletest
+  labels:
+    app: scaletestapp
+
+spec:
+  selector:
+    app: scaletestapp
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

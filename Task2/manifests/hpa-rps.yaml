@@ -1,0 +1,21 @@
+# hpa-custom-metrics.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: scaletestapp-rps-hpa
+  namespace: scaletest
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: scaletestapp
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Pods
+      pods:
+        metric:
+          name: http_requests_per_second # Имя метрики из Prometheus Adapter
+        target:
+          type: AverageValue
+          averageValue: "5" # 5 запросов в секунду на под - низкий порог для теста
