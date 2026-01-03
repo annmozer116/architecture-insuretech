@@ -1,0 +1,13 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: scaletest-monitor
+  namespace: scaletest
+spec:
+  selector:
+    matchLabels:
+      app: scaletestapp
+  endpoints:
+    - port: http
+      interval: 10s
+      path: /metrics
